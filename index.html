@@ -122,7 +122,8 @@ const DEFA={1:994,2:795,3:994,4:795,5:994,6:795,7:994,8:795,9:700,10:700,11:700,
 const areaOf=id=>{const v=S.area&&S.area[id];return v!=null&&v!==""?v:DEFA[id]};
 const P=[];
 GRIDMAP.forEach((col,c)=>col.forEach((n,r)=>P.push({id:n,z:{n:"GL "+GLC[c]+" / "+GLR[r],c:(c+r)%2?"#d4c8e8":"#ebc3d0"},l:COLS[c][0]+.2,t:ROWP[r]+.4,w:COLS[c][1]-COLS[c][0]-.4,h:ROWP[r+1]-ROWP[r]-.8,rd:false})));
-const LBL={};const nm=k=>k<26?String.fromCharCode(65+k):"A"+String.fromCharCode(65+k-26);GRIDMAP.forEach((col,c)=>col.forEach((n,r)=>{LBL[n]=nm(c*4+r)}));
+const LBL={};const nm=k=>k<26?String.fromCharCode(65+k):"A"+String.fromCharCode(65+k-26);GRIDMAP.forEach((col,c)=>col.forEach((n,r)=>{LBL[n]=nm((c<2?c:c+1)*4+r)}));Object.assign(LBL,{1:"EI",3:"FJ",5:"GK",7:"HL"});
+Object.assign(LBL,{1:"EI",3:"FJ",5:"GK",7:"HL"});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const pd=s=>{const a=s.split("-");return new Date(+a[0],a[1]-1,+a[2])};
 const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
