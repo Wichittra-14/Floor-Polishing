@@ -82,6 +82,12 @@ html.embed .apptabs{display:none}
 @media (max-width:640px){.apptabs .lw{display:none}.apptabs .at-brand{display:none}.apptabs{padding:5px 8px 0}.apptabs a.at-tab{padding:7px 10px;font-size:12px}}
 @media (max-width:420px){.apptabs{gap:2px;padding:5px 6px 0}.apptabs a.at-tab{padding:7px 7px;font-size:11.5px}}
 @media print{.apptabs{display:none!important}}
+.p .lb{position:absolute;right:.35cqw;bottom:.2cqw;font-size:.75cqw;font-weight:700;color:#3b2a38;opacity:.85}
+@media print{body:not(.rp){display:flex;flex-direction:column;height:196mm}
+body:not(.rp) .wrap{flex:1 1 0;min-height:0;display:block;container-type:normal;overflow:hidden}
+body:not(.rp) .plan{width:100%;height:100%;aspect-ratio:auto;min-width:0}
+body:not(.rp) .plan img{width:100%;height:100%}
+body:not(.rp) .top,body:not(.rp) .leg{flex:none}}
 </style><script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
 <nav class="apptabs" aria-label="Work area"><span class="at-brand">CHB2A · Dolphin</span><a class="at-tab" href="https://w0dusadee.github.io/chb2a_pour_slab_plan/">🧱 Floor pour</a><a class="at-tab" href="https://w0dusadee.github.io/chb2a_pour_slab_plan/#arch">🏛 Architectural<span class="lw"> works</span></a><a class="at-tab on" href="#" aria-current="page" onclick="return false">✨ <span class="lw">Floor </span>polishing</a></nav>
 <div class="top"><div><h1>CHB2A – DOLPHIN · Floor Polishing Schedule (FSA–DCH)</h1><div class="sub">Ground Floor General Arrangement · 36 panels · GL 1–15 / E–A</div><div id="rng" class="rng"></div></div>
@@ -116,6 +122,7 @@ const DEFA={1:994,2:795,3:994,4:795,5:994,6:795,7:994,8:795,9:700,10:700,11:700,
 const areaOf=id=>{const v=S.area&&S.area[id];return v!=null&&v!==""?v:DEFA[id]};
 const P=[];
 GRIDMAP.forEach((col,c)=>col.forEach((n,r)=>P.push({id:n,z:{n:"GL "+GLC[c]+" / "+GLR[r],c:(c+r)%2?"#d4c8e8":"#ebc3d0"},l:COLS[c][0]+.2,t:ROWP[r]+.4,w:COLS[c][1]-COLS[c][0]-.4,h:ROWP[r+1]-ROWP[r]-.8,rd:false})));
+const LBL={};const nm=k=>k<26?String.fromCharCode(65+k):"A"+String.fromCharCode(65+k-26);GRIDMAP.forEach((col,c)=>col.forEach((n,r)=>{LBL[n]=nm(c*4+r)}));
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const pd=s=>{const a=s.split("-");return new Date(+a[0],a[1]-1,+a[2])};
 const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -181,12 +188,12 @@ function render(){renum();const cnt={done:0,red:0,yellow:0,green:0,base:0};
   e.style.background=s=="base"?p.z.c:COL[s];
   const k=STEPS.filter((x,i)=>(S.done[p.id]||{})[i]).length;
   e.style.borderColor=s=="red"?"#b4233f":"";e.style.borderWidth=s=="red"?"3px":"";
-  e.innerHTML=`<span class="a">${areaOf(p.id)?areaOf(p.id)+" m²":""}</span><span class="c">${k}/${STEPS.length}</span><span class="n">${NUM[p.id]}</span><span class="d">Start ${fmtS(stDate(p.id))}<br>Finish ${fmtS(S.dates[p.id])}</span>`});
+  e.innerHTML=`<span class="a">${areaOf(p.id)?areaOf(p.id)+" m²":""}</span><span class="c">${k}/${STEPS.length}</span><span class="lb">${LBL[p.id]}</span><span class="n">${NUM[p.id]}</span><span class="d">Start ${fmtS(stDate(p.id))}<br>Finish ${fmtS(S.dates[p.id])}</span>`});
  plist();const ds=P.map(p=>S.dates[p.id]).sort(),st=P.map(p=>stDate(p.id)).sort()[0],en=ds[ds.length-1],dn=P.flatMap(stepsOf).filter(x=>x.done).map(x=>x.done).sort();
  document.getElementById("rng").innerHTML=`<span>START <b>${fmtL(st)}</b></span><span>FINISH <b>${fmtL(en)}</b></span><span>Duration <b>${Math.round((pd(en)-pd(st))/864e5)+1} days</b></span><span>Actual start <b>${dn.length?fmt(dn[0]):"–"}</b></span><span>Actual finish <b>${cnt.done==P.length?fmt(dn[dn.length-1]):"–"}</b></span>`;
  document.getElementById("stat").innerHTML=`Completed <b>${cnt.done}</b> / ${P.length} panels (${Math.round(cnt.done*100/P.length)}%)<br>Overdue: ${cnt.red} past finish · ${cnt.yellow} delayed`}
 function openM(p){const m=S.dates[p.id],d=S.done[p.id]||(S.done[p.id]={}),R=refEl.value;
- let h=`<h2>Part ${NUM[p.id]} · ${p.z.n}</h2><div class="sub">Start: <input type="date" id="sd" value="${stDate(p.id)}"> &nbsp; Finish (last step): <input type="date" id="md" value="${m}"></div><div class="sub" style="margin-top:6px">Area (m²): <input type="number" id="ar" value="${areaOf(p.id)}" style="width:90px;padding:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>`;
+ let h=`<h2>Part ${NUM[p.id]} (${LBL[p.id]}) · ${p.z.n}</h2><div class="sub">Start: <input type="date" id="sd" value="${stDate(p.id)}"> &nbsp; Finish (last step): <input type="date" id="md" value="${m}"></div><div class="sub" style="margin-top:6px">Area (m²): <input type="number" id="ar" value="${areaOf(p.id)}" style="width:90px;padding:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>`;
  STEPS.forEach((s,i)=>{const due=dueOf(p.id,i),late=!d[i]&&due<R,ok=d[i]&&d[i]<=due;
   h+=`<label class="row ${late?"late":d[i]?"ok":""}"><input type="checkbox" data-i="${i}" ${d[i]?"checked":""}><span>${i+1}. ${s.n}${(XTRA[p.id]||{})[i]?" ("+(1+XTRA[p.id][i])+" days)":""}<small>Due ${fmt(due)}</small>${d[i]?`<small>Done: <input type="date" data-dd="${i}" value="${d[i]}" style="font-size:11.5px;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)"></small>`:""}</span><span class="tag">${late?"OVERDUE":d[i]?"ON PLAN":""}</span></label>`});
  h+=`<div style="text-align:right;margin-top:12px"><button id="x">Close</button></div>`;
@@ -233,7 +240,7 @@ function scurve(D){const s=sdata(),n=s.days.length,pl=s.A.filter(x=>x.due<=D).le
  return h}
 function exportX(){const D=refEl.value,sd=sdata(),A=sd.A.slice().sort((a,b)=>a.p-b.p||a.due.localeCompare(b.due)),stx=x=>x.done?(x.done<=x.due?"Done - on plan":"Done - late"):x.due<D?"Overdue":"Upcoming";
  const SN={base:"Not yet due",green:"On plan / ahead",yellow:"Delayed",red:"Hardener overdue"};
- const pan=[["Panel","Zone","Area (m2)","Start","Finish","Status @ "+D,"Steps done"]].concat(P.slice().sort((a,b)=>NUM[a.id]-NUM[b.id]).map(p=>[NUM[p.id],p.z.n,areaOf(p.id),stDate(p.id),S.dates[p.id],SN[status(p)],STEPS.filter((s,i)=>(S.done[p.id]||{})[i]).length+"/"+STEPS.length]));
+ const pan=[["Panel","Name","Zone","Area (m2)","Start","Finish","Status @ "+D,"Steps done"]].concat(P.slice().sort((a,b)=>NUM[a.id]-NUM[b.id]).map(p=>[NUM[p.id],LBL[p.id],p.z.n,areaOf(p.id),stDate(p.id),S.dates[p.id],SN[status(p)],STEPS.filter((s,i)=>(S.done[p.id]||{})[i]).length+"/"+STEPS.length]));
  const stp=[["Panel","Step","Planned date","Actual date","Status @ "+D]].concat(A.map(x=>[x.p,x.n,x.due,x.done||"",stx(x)]));
  const scr=[["Date","Plan cumulative %","Actual cumulative %"]].concat(sd.days.map((d,i)=>[d,+sd.plan[i].toFixed(1),d<=D?+sd.act[i].toFixed(1):""]));
  const name="Floor_Polishing_"+D;
